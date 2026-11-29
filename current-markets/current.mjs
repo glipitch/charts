@@ -1,9 +1,9 @@
-import * as constants from "../constants.mjs?v=d85cde1d93d9";
-import * as dimensions from "../dimensions.mjs?v=d85cde1d93d9";
-import * as urlState from "./url-state.mjs?v=d85cde1d93d9";
-import * as widget from "./widget.mjs?v=d85cde1d93d9";
-import { INTERVALS as INTERVAL_LABELS, normalizeCharts, readSavedState, supportedIntervals } from "./state.mjs?v=d85cde1d93d9";
-import * as utilities from "../utilities.mjs?v=d85cde1d93d9";
+import * as constants from "../constants.mjs?v=77be5bd86eef";
+import * as dimensions from "../dimensions.mjs?v=77be5bd86eef";
+import * as urlState from "./url-state.mjs?v=77be5bd86eef";
+import * as widget from "./widget.mjs?v=77be5bd86eef";
+import { INTERVALS as INTERVAL_LABELS, normalizeCharts, readSavedState, supportedIntervals } from "./state.mjs?v=77be5bd86eef";
+import * as utilities from "../utilities.mjs?v=77be5bd86eef";
 
 const table = document.querySelector(".current");
 const body = table.tBodies[0];
