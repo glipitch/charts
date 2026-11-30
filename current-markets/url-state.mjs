@@ -1,6 +1,6 @@
-import * as constants from "../constants.mjs?v=0b96d036a23b";
-import * as dimensions from "../dimensions.mjs?v=0b96d036a23b";
-import { normalizeCharts } from "./state.mjs?v=0b96d036a23b";
+import * as constants from "../constants.mjs?v=cb6b3a5e1412";
+import * as dimensions from "../dimensions.mjs?v=cb6b3a5e1412";
+import { normalizeCharts } from "./state.mjs?v=cb6b3a5e1412";
 
 const safeEncode = value => encodeURIComponent(String(value));
 const DEFAULT_INTERVAL = "60";
@@ -58,7 +58,7 @@ const serializeChart = ({ exchange, symbol, interval }) => {
 export const getState = () => {
   try {
     const params = new URLSearchParams(window.location.search);
-    const encoded = getPathCharts();
+    const encoded = params.get("charts") ?? getPathCharts();
     if (!encoded) return null;
     const charts = parseCompactCharts(encoded);
     if (!charts.length) return null;
@@ -74,8 +74,15 @@ export const update = charts => {
     const parts = charts.map(serializeChart);
     const grid = dimensions.getGrid();
     const url = new URL(window.location.href);
-    url.pathname = `${getBasePath()}/${parts.join(",")}`;
-    url.search = parts.length ? `?g=${grid.x}x${grid.y}` : "";
+    // GitHub Pages serves arbitrary chart paths through a 404 fallback.
+    // Keep shared layouts on the real entry point so preview crawlers get 200.
+    url.pathname = `${getBasePath()}/`;
+    url.search = "";
+    if (parts.length) {
+      url.searchParams.set("charts", parts.join(","));
+      url.searchParams.set("g", `${grid.x}x${grid.y}`);
+    }
+    url.hash = "";
     history.replaceState(null, "", url.toString());
   } catch (err) {
     console.warn("Could not update URL with charts:", err);
