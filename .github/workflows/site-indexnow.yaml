@@ -46,9 +46,13 @@ jobs:
             const { pathToFileURL } = require('node:url');
             const { resolve } = require('node:path');
             const { run } = await import(pathToFileURL(resolve('.github/site-indexnow/run.mjs')).href);
-            const config = JSON.parse(process.env.SITE_INDEXNOW_CONFIG || 'null');
-            const result = await run({ config });
-            if (result.problems) core.setFailed('Some IndexNow submissions remain queued; see response codes above');
+            try {
+              const config = JSON.parse(process.env.SITE_INDEXNOW_CONFIG || 'null');
+              const result = await run({ config });
+              if (result.problems) core.setFailed('Some IndexNow submissions remain queued; see response codes above');
+            } catch {
+              core.setFailed('IndexNow configuration or saved state could not be loaded');
+            }
       - name: Save notifier state
         if: always() && steps.notify.outcome != 'skipped'
         uses: actions/cache/save@v4
