@@ -1,7 +1,7 @@
-import { prepare, findMarkets, resolveMarkets } from "./search.mjs?v=77be5bd86eef";
+import { prepare, findMarkets, resolveMarkets } from "./search.mjs?v=65134ec37619";
 let loaded;
 const latestIds = new Map();
-const load = () => loaded ||= fetch(new URL("catalogue.json?v=77be5bd86eef", import.meta.url)).then(response => {
+const load = () => loaded ||= fetch(new URL("catalogue.json?v=65134ec37619", import.meta.url)).then(response => {
   if (!response.ok) throw new Error("Could not load markets");
   return response.json();
 }).then(prepare);
