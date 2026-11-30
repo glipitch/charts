@@ -1,4 +1,4 @@
-import * as utilities from "./utilities.mjs?v=d8139afc5ed0";
+import * as utilities from "./utilities.mjs?v=4827dbe36e15";
 const input = document.querySelector(".opacity-row > input");
 const span = document.querySelector(".opacity-row > span");
 const label = document.querySelector(".opacity-row > label");
