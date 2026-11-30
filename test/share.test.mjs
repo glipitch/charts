@@ -12,7 +12,7 @@ const setup = async (t, clipboard) => {
     .map(selector => [selector, control()]));
   const listeners = new Map();
   const replacements = {
-    window: { location: { href: 'https://glipitch.github.io/charts/NASDAQ:AAPL:240?g=2x1' },
+    window: { location: { href: 'https://glipitch.github.io/charts/?NASDAQ:AAPL:240&g=2x1' },
       addEventListener(type, listener) { listeners.set(type, listener); } },
     document: { querySelector: selector => controls[selector] },
     navigator: { clipboard }, setTimeout: () => 1, clearTimeout() {},
@@ -36,7 +36,7 @@ test('Share confirms only after a successful clipboard write and copies the layo
   const pending = click();
   assert.equal(controls['.share'].disabled, true);
   assert.equal(controls['.share-status'].textContent, '');
-  window.location.href = 'https://glipitch.github.io/charts/BINANCE:BTCUSDT?g=1x1';
+  window.location.href = 'https://glipitch.github.io/charts/?BINANCE:BTCUSDT';
   finish(); await pending;
   assert.equal(copied, url);
   assert.equal(controls['.share-status'].textContent, 'Link copied');

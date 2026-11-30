@@ -127,6 +127,35 @@ test("URL state reads a daily chart from a crawler-friendly root query", async (
   assert.equal(state.charts[0].interval, "D");
 });
 
+test("a compact daily chart link omits the default grid and keeps readable separators", async () => {
+  setupBrowser("https://glipitch.github.io/charts/");
+  const dimensions = await importFresh("../front/dimensions.mjs");
+  const urlState = await importFresh("../front/current-markets/url-state.mjs");
+  dimensions.setGrid(1, 1, false);
+  urlState.update([{ exchange: "BINANCE", symbol: "BTCUSDT", interval: "D" }]);
+  assert.equal(window.location.href, "https://glipitch.github.io/charts/?BINANCE:BTCUSDT:D");
+  const state = urlState.getState();
+  assert.deepEqual(state.grid, { x: 1, y: 1 });
+  assert.equal(state.charts[0].interval, "D");
+  assert.equal(state.charts[0].symbol, "BTCUSDT");
+});
+
+test("compact links preserve non-default grids and hidden charts", async () => {
+  setupBrowser("https://glipitch.github.io/charts/");
+  const dimensions = await importFresh("../front/dimensions.mjs");
+  const urlState = await importFresh("../front/current-markets/url-state.mjs");
+  const chart = { exchange: "BINANCE", symbol: "BTCUSDT", interval: "D" };
+  dimensions.setGrid(1, 6, false);
+  urlState.update([chart]);
+  assert.equal(window.location.href, "https://glipitch.github.io/charts/?BINANCE:BTCUSDT:D&g=1x6");
+  assert.deepEqual(urlState.getState().grid, { x: 1, y: 6 });
+  dimensions.setGrid(1, 1, false);
+  urlState.update([chart, { exchange: "NASDAQ", symbol: "AAPL", interval: "60" }]);
+  assert.equal(window.location.href, "https://glipitch.github.io/charts/?BINANCE:BTCUSDT:D,NASDAQ:AAPL&g=1x1");
+  assert.deepEqual(urlState.getState().grid, { x: 1, y: 1 });
+  assert.equal(urlState.getState().charts.length, 2);
+});
+
 test("query layouts round-trip reserved characters without treating them as chart separators", async () => {
   for (const origin of ["https://glipitch.github.io/charts/", "http://localhost:3000/"]) {
     setupBrowser(origin);
@@ -134,7 +163,7 @@ test("query layouts round-trip reserved characters without treating them as char
     const urlState = await importFresh("../front/current-markets/url-state.mjs");
     dimensions.setGrid(2, 1, false);
     const charts = [
-      { exchange: "TEST", symbol: "BTC:USDT,A+B&X%/Y", interval: "D" },
+      { exchange: "TEST", symbol: "BTC:USDT,A+B&X%/Y?Z=#雪", interval: "D" },
       { exchange: "NASDAQ", symbol: "AAPL", interval: "60" },
     ];
     urlState.update(charts);
@@ -174,7 +203,7 @@ test("URL state omits :60 when serializing default intervals", async () => {
 
   assert.equal(
     window.location.href,
-    "https://glipitch.github.io/charts/?charts=Binance%3ABTCUSDT%2CBinance%3AETHUSDT%3A240&g=2x2",
+    "https://glipitch.github.io/charts/?Binance:BTCUSDT,Binance:ETHUSDT:240&g=2x2",
   );
 });
 

@@ -97,7 +97,7 @@ test('an empty saved dashboard starts at 1×1 while a new grid chosen in setting
   assert.equal(storage.get('y'), '1');
   controller.addCurrentMarket('NASDAQ', 'AAPL');
   assert.equal(widget.shown.length, 1);
-  assert.equal(win.location.searchParams.get('g'), '1x1');
+  assert.equal(win.location.href, 'https://glipitch.github.io/charts/?NASDAQ:AAPL');
   dimensions.setGrid(2, 2);
   controller.addCurrentMarket('BINANCE', 'BTCUSDT');
   assert.deepEqual([inputs.x.value, inputs.y.value], [2, 2]);
@@ -126,7 +126,7 @@ test('a shared layout overrides saved charts and grid without changing its speci
   assert.equal(controller.getCurrentMarkets()[0].interval, '240');
   assert.equal(JSON.parse(storage.get('charts'))[0].symbol, 'BT1!');
   assert.equal(win.location.pathname, '/charts/');
-  assert.equal(win.location.searchParams.get('charts'), 'RUS:BT1!:240');
+  assert.equal(win.location.search, '?RUS:BT1!:240&g=1x6');
 });
 
 test('a root query layout overrides saved charts and survives a fresh visit', t => {
@@ -139,6 +139,20 @@ test('a root query layout overrides saved charts and survives a fresh visit', t 
   assert.equal(controller.getCurrentMarkets()[0].interval, 'D');
   assert.equal(win.location.pathname, '/charts/');
   assert.equal(urlState.getState().charts[0].symbol, 'BTCUSDT');
+});
+
+test('a compact daily link overrides saved charts and grid, and stays short after reload', t => {
+  const url = 'https://glipitch.github.io/charts/?BINANCE:BTCUSDT:D';
+  const { controller, inputs, win } = setup(t, { grid: [3, 2],
+    saved: [{ id: 'saved', exchange: 'NASDAQ', symbol: 'AAPL', interval: '60' }], url });
+  for (let visit = 0; visit < 2; visit++) {
+    assert.deepEqual([inputs.x.value, inputs.y.value], [1, 1]);
+    assert.equal(controller.getCurrentMarkets().length, 1);
+    assert.equal(controller.getCurrentMarkets()[0].symbol, 'BTCUSDT');
+    assert.equal(controller.getCurrentMarkets()[0].interval, 'D');
+    assert.equal(win.location.href, url);
+    controller.loadCurrentMarkets();
+  }
 });
 
 test('returning through the root restores chart order, intervals and the saved grid', t => {

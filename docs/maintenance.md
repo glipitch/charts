@@ -16,7 +16,7 @@ node back/build.js
 node --test
 ```
 
-Shared layouts use `/charts/?charts=EXCHANGE:SYMBOL[:INTERVAL]&g=COLSxROWS` so GitHub Pages serves the actual entry point with HTTP 200 for preview crawlers. The build regenerates `front/404.html` from the same shell, with a `/charts/` base URL so older path-based links can still load their assets in browsers. That fallback retains HTTP 404; it cannot fix crawler previews for old URLs. It also writes the release to `dist/` and versions local asset URLs to prevent cached scripts from mixing with a newer page. `dist/` is generated and ignored by Git.
+Shared layouts use `/charts/?EXCHANGE:SYMBOL[:INTERVAL]` so GitHub Pages serves the actual entry point with HTTP 200 for preview crawlers. Only chart fields are encoded; the separating colons and commas stay readable. The parser reads the compact query before decoding those fields. A single chart defaults to a 1×1 grid; all other grid selections retain `&g=COLSxROWS`. The build regenerates `front/404.html` from the same shell, with a `/charts/` base URL so older path-based links can still load their assets in browsers. That fallback retains HTTP 404; it cannot fix crawler previews for old URLs. It also writes the release to `dist/` and versions local asset URLs to prevent cached scripts from mixing with a newer page. `dist/` is generated and ignored by Git.
 
 To preview the generated release:
 

@@ -2,7 +2,7 @@
 
 A lightweight dashboard for viewing multiple TradingView financial charts in one place. Choose markets, set their time intervals, and arrange them in a grid.
 
-**[Open Charts](https://glipitch.github.io/charts/)** · [Try a two-chart example](https://glipitch.github.io/charts/?charts=NASDAQ:AAPL,BINANCE:BTCUSDT:240&g=2x1)
+**[Open Charts](https://glipitch.github.io/charts/)** · [Try a two-chart example](https://glipitch.github.io/charts/?NASDAQ:AAPL,BINANCE:BTCUSDT:240&g=2x1)
 
 ## Features
 
@@ -31,10 +31,10 @@ Choose **Light** or **Dark** beside **Theme** in settings, near the panel opacit
 Use the link button in the top-right toolbar to copy your layout. It shows **Link copied** when successful, or a selectable link if clipboard access is unavailable. You can also copy the address bar. The URL includes the charts' order, intervals, and grid dimensions:
 
 ```text
-https://glipitch.github.io/charts/?charts=NASDAQ:AAPL,BINANCE:BTCUSDT:240&g=2x1
+https://glipitch.github.io/charts/?NASDAQ:AAPL,BINANCE:BTCUSDT:240&g=2x1
 ```
 
-This example shows Apple on a one-hour interval and Bitcoin/Tether on a four-hour interval, in two columns and one row. The `charts` query lists `EXCHANGE:SYMBOL[:INTERVAL]` entries separated by commas; omitting the interval selects one hour. Shared links use the real page URL so preview services receive HTTP 200. Older path-based links still load in browsers, but GitHub Pages returns HTTP 404 for those paths. The optional `g=COLSxROWS` query sets the grid size.
+This example shows Apple on a one-hour interval and Bitcoin/Tether on a four-hour interval, in two columns and one row. The query starts with `EXCHANGE:SYMBOL[:INTERVAL]` entries separated by commas; omitting the interval selects one hour. A single chart defaults to a 1×1 grid, so its link can be as short as `https://glipitch.github.io/charts/?BINANCE:BTCUSDT:D`. Shared links use the real page URL so preview services receive HTTP 200. Older path-based links still load in browsers, but GitHub Pages returns HTTP 404 for those paths. An `&g=COLSxROWS` suffix preserves other grid sizes, including layouts that hide some selected charts.
 
 Your browser remembers charts, grid dimensions, theme, search, and panel opacity. A shared URL supplies the charts and grid; theme and opacity stay local to each browser.
 
