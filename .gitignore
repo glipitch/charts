@@ -3,3 +3,4 @@
 !.vscode/settings.json
 /.vs
 /dist/
+.indexnow-state/

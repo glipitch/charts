@@ -1,0 +1,57 @@
+name: Notify search engines
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/site-indexnow/**, .github/workflows/site-indexnow.yaml]
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-indexnow
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore notifier state
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state
+          key: site-indexnow-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: site-indexnow-
+      - name: Verify scanner
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const { spawnSync } = require('node:child_process');
+            const result = spawnSync(process.execPath, ['--test', '.github/site-indexnow/worker.test.mjs', '.github/site-indexnow/run.test.mjs'], { stdio: 'inherit' });
+            if (result.status !== 0) core.setFailed('IndexNow scanner tests failed');
+      - name: Notify public content changes
+        id: notify
+        uses: actions/github-script@v9.0.0
+        env:
+          SITE_INDEXNOW_CONFIG: ${{ secrets.SITE_INDEXNOW_CONFIG }}
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const { resolve } = require('node:path');
+            const { run } = await import(pathToFileURL(resolve('.github/site-indexnow/run.mjs')).href);
+            const config = JSON.parse(process.env.SITE_INDEXNOW_CONFIG || 'null');
+            const result = await run({ config });
+            if (result.problems) core.setFailed('Some IndexNow submissions remain queued; see response codes above');
+      - name: Save notifier state
+        if: always() && steps.notify.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state
+          key: site-indexnow-${{ github.run_id }}-${{ github.run_attempt }}
