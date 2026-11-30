@@ -116,6 +116,35 @@ test("URL state parses path charts and short grid", async () => {
   assert.equal(state.charts[1].interval, "240");
 });
 
+test("URL state reads a daily chart from a crawler-friendly root query", async () => {
+  setupBrowser("https://glipitch.github.io/charts/?charts=BINANCE:BTCUSDT:D&g=1x1");
+  const urlState = await importFresh("../front/current-markets/url-state.mjs");
+  const state = urlState.getState();
+  assert.deepEqual(state.grid, { x: 1, y: 1 });
+  assert.equal(state.charts.length, 1);
+  assert.equal(state.charts[0].exchange, "BINANCE");
+  assert.equal(state.charts[0].symbol, "BTCUSDT");
+  assert.equal(state.charts[0].interval, "D");
+});
+
+test("query layouts round-trip reserved characters without treating them as chart separators", async () => {
+  for (const origin of ["https://glipitch.github.io/charts/", "http://localhost:3000/"]) {
+    setupBrowser(origin);
+    const dimensions = await importFresh("../front/dimensions.mjs");
+    const urlState = await importFresh("../front/current-markets/url-state.mjs");
+    dimensions.setGrid(2, 1, false);
+    const charts = [
+      { exchange: "TEST", symbol: "BTC:USDT,A+B&X%/Y", interval: "D" },
+      { exchange: "NASDAQ", symbol: "AAPL", interval: "60" },
+    ];
+    urlState.update(charts);
+    assert.equal(window.location.pathname, new URL(origin).pathname);
+    const state = urlState.getState();
+    assert.deepEqual(state.grid, { x: 2, y: 1 });
+    assert.deepEqual(state.charts.map(({ exchange, symbol, interval }) => ({ exchange, symbol, interval })), charts);
+  }
+});
+
 test("URL state keeps encoded separators inside chart fields", async () => {
   setupBrowser("http://localhost:3000/Binance:BTC%3AUSDT,NYSE:DOW");
   const urlState = await importFresh("../front/current-markets/url-state.mjs");
@@ -145,7 +174,7 @@ test("URL state omits :60 when serializing default intervals", async () => {
 
   assert.equal(
     window.location.href,
-    "https://glipitch.github.io/charts/Binance:BTCUSDT,Binance:ETHUSDT:240?g=2x2",
+    "https://glipitch.github.io/charts/?charts=Binance%3ABTCUSDT%2CBinance%3AETHUSDT%3A240&g=2x2",
   );
 });
 

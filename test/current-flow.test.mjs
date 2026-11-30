@@ -97,7 +97,7 @@ test('an empty saved dashboard starts at 1×1 while a new grid chosen in setting
   assert.equal(storage.get('y'), '1');
   controller.addCurrentMarket('NASDAQ', 'AAPL');
   assert.equal(widget.shown.length, 1);
-  assert.ok(win.location.href.endsWith('?g=1x1'));
+  assert.equal(win.location.searchParams.get('g'), '1x1');
   dimensions.setGrid(2, 2);
   controller.addCurrentMarket('BINANCE', 'BTCUSDT');
   assert.deepEqual([inputs.x.value, inputs.y.value], [2, 2]);
@@ -125,7 +125,20 @@ test('a shared layout overrides saved charts and grid without changing its speci
   assert.equal(controller.getCurrentMarkets()[0].symbol, 'BT1!');
   assert.equal(controller.getCurrentMarkets()[0].interval, '240');
   assert.equal(JSON.parse(storage.get('charts'))[0].symbol, 'BT1!');
-  assert.equal(win.location.pathname, '/charts/RUS:BT1!:240');
+  assert.equal(win.location.pathname, '/charts/');
+  assert.equal(win.location.searchParams.get('charts'), 'RUS:BT1!:240');
+});
+
+test('a root query layout overrides saved charts and survives a fresh visit', t => {
+  const { controller, inputs, win } = setup(t, { grid: [3, 2],
+    saved: [{ id: 'saved', exchange: 'NASDAQ', symbol: 'AAPL', interval: '60' }],
+    url: 'https://glipitch.github.io/charts/?charts=BINANCE:BTCUSDT:D&g=1x1' });
+  assert.deepEqual([inputs.x.value, inputs.y.value], [1, 1]);
+  assert.equal(controller.getCurrentMarkets().length, 1);
+  assert.equal(controller.getCurrentMarkets()[0].symbol, 'BTCUSDT');
+  assert.equal(controller.getCurrentMarkets()[0].interval, 'D');
+  assert.equal(win.location.pathname, '/charts/');
+  assert.equal(urlState.getState().charts[0].symbol, 'BTCUSDT');
 });
 
 test('returning through the root restores chart order, intervals and the saved grid', t => {
@@ -135,7 +148,7 @@ test('returning through the root restores chart order, intervals and the saved g
   assert.deepEqual(JSON.parse(JSON.stringify(controller.getCurrentMarkets())), [...saved.slice(0, 1), { ...saved[1], daily: true }]);
   assert.deepEqual([inputs.x.value, inputs.y.value], [3, 2]);
   assert.equal(widget.shown.length, 2);
-  assert.ok(win.location.href.endsWith('?g=3x2'));
+  assert.equal(win.location.searchParams.get('g'), '3x2');
 });
 
 test('Clear returns to welcome and an empty shareable URL while keeping the controls usable', t => {
