@@ -5,33 +5,33 @@
   <base href="/charts/" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Compare live market charts in a flexible grid. Search symbols, choose intervals and share your layout." />
+  <meta name="description" content="Live market charts in one grid." />
   <link rel="canonical" href="https://glipitch.github.io/charts/" />
   <script>
     document.documentElement.dataset.theme = localStorage.theme === "light" ? "light" : "dark";
   </script>
-  <!-- <link rel="icon" type="image/svg+xml" href="icon.svg?v=8b3733a83b3d" /> -->
+  <!-- <link rel="icon" type="image/svg+xml" href="icon.svg?v=d8139afc5ed0" /> -->
 
 
-  <link rel="shortcut icon" href="favicon.ico?v=8b3733a83b3d"><link rel="icon" href="favicon.svg?v=8b3733a83b3d" type="image/svg+xml">
+  <link rel="shortcut icon" href="favicon.ico?v=d8139afc5ed0"><link rel="icon" href="favicon.svg?v=d8139afc5ed0" type="image/svg+xml">
 
   <title>Charts</title>
-  <link href="css/app.css?v=8b3733a83b3d" rel="stylesheet" />
+  <link href="css/app.css?v=d8139afc5ed0" rel="stylesheet" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Charts">
-  <meta property="og:title" content="Charts — markets in a grid">
-  <meta property="og:description" content="Compare live market charts in a flexible grid. Search symbols, choose intervals and share your layout.">
+  <meta property="og:title" content="Charts — Live charts. One screen.">
+  <meta property="og:description" content="Live market charts in one grid.">
   <meta property="og:url" content="https://glipitch.github.io/charts/">
-  <meta property="og:image" content="https://glipitch.github.io/charts/share-card-v1.png">
+  <meta property="og:image" content="https://glipitch.github.io/charts/share-card-v2.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Charts — Compare markets at a glance. Four market charts in a configurable grid.">
+  <meta property="og:image:alt" content="Charts — Live charts. One screen. Four market charts in a grid.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Charts — markets in a grid">
-  <meta name="twitter:description" content="Compare live market charts in a flexible grid. Search symbols, choose intervals and share your layout.">
-  <meta name="twitter:image" content="https://glipitch.github.io/charts/share-card-v1.png">
-  <meta name="twitter:image:alt" content="Charts — Compare markets at a glance. Four market charts in a configurable grid.">
+  <meta name="twitter:title" content="Charts — Live charts. One screen.">
+  <meta name="twitter:description" content="Live market charts in one grid.">
+  <meta name="twitter:image" content="https://glipitch.github.io/charts/share-card-v2.png">
+  <meta name="twitter:image:alt" content="Charts — Live charts. One screen. Four market charts in a grid.">
 </head>
 
 <body>
@@ -107,7 +107,7 @@
         </tr></tbody>
       </table>
       </div>
-      <p class="settings-return-hint">Use the chevron<span class="keyboard-shortcut"> or press <kbd>Esc</kbd></span> to return to your charts.</p>
+      <p class="settings-return-hint">Use the chevron<span class="keyboard-shortcut"> or press <kbd>Esc</kbd></span> to return to charts.</p>
       <a class="github settings-source" href="https://github.com/glipitch/charts">Source on GitHub</a>
     </div>
   </dialog>
@@ -130,15 +130,15 @@
   <main>
     <section class="chart-empty" aria-labelledby="welcome-heading" hidden>
       <div class="welcome-content">
-        <h1 id="welcome-heading">Add your first chart</h1>
+        <h1 id="welcome-heading">Add a chart</h1>
         <p>Open settings with the <svg class="welcome-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.707 2.293a1 1 0 00-1.414 1.414l6 6a1 1 0 001.414 0l6-6a1 1 0 00-1.414-1.414L10 7.586 4.707 2.293zm0 8a1 1 0 10-1.414 1.414l6 6a1 1 0 001.414 0l6-6a1 1 0 00-1.414-1.414L10 15.586l-5.293-5.293z" /></svg> chevron in the top right<span class="keyboard-shortcut">, or press <kbd>Esc</kbd></span>.</p>
-        <p>Search under <strong>Available</strong> and select a market. Use the same control to close settings and view your charts.</p>
-        <a class="example-layout" href="./NASDAQ:AAPL,BINANCE:BTCUSDT:240?g=2x1">Try an Apple + Bitcoin example</a>
-        <p class="welcome-hint">Your selection stays in this browser. Use the link button to share a layout.</p>
+        <p>Search under <strong>Available</strong> and select a market. Use the same control to close settings and view charts.</p>
+        <a class="example-layout" href="./?NASDAQ:AAPL,BINANCE:BTCUSDT:240&g=2x1">Try an Apple + Bitcoin example</a>
+        <p class="welcome-hint">Layouts save automatically. Copy a link to share.</p>
       </div>
     </section>
   </main>
-  <script type="module" src="app.mjs?v=8b3733a83b3d"></script>
+  <script type="module" src="app.mjs?v=d8139afc5ed0"></script>
 </body>
 
 </html>
