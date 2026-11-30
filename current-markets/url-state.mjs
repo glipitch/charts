@@ -1,6 +1,6 @@
-import * as constants from "../constants.mjs?v=cb6b3a5e1412";
-import * as dimensions from "../dimensions.mjs?v=cb6b3a5e1412";
-import { normalizeCharts } from "./state.mjs?v=cb6b3a5e1412";
+import * as constants from "../constants.mjs?v=8b3733a83b3d";
+import * as dimensions from "../dimensions.mjs?v=8b3733a83b3d";
+import { normalizeCharts } from "./state.mjs?v=8b3733a83b3d";
 
 const safeEncode = value => encodeURIComponent(String(value));
 const DEFAULT_INTERVAL = "60";
@@ -58,11 +58,15 @@ const serializeChart = ({ exchange, symbol, interval }) => {
 export const getState = () => {
   try {
     const params = new URLSearchParams(window.location.search);
-    const encoded = params.get("charts") ?? getPathCharts();
+    // Read compact chart fields before query decoding, so an encoded
+    // colon, comma, plus or ampersand inside a symbol remains part of it.
+    const compact = window.location.search.slice(1).split("&")[0];
+    const encoded = compact.includes(":") && !compact.includes("=")
+      ? compact : params.get("charts") ?? getPathCharts();
     if (!encoded) return null;
     const charts = parseCompactCharts(encoded);
     if (!charts.length) return null;
-    return { charts, grid: parseGridSpec(params.get("g")) };
+    return { charts, grid: parseGridSpec(params.get("g")) || (charts.length === 1 ? { x: 1, y: 1 } : null) };
   } catch (err) {
     console.warn("Could not parse charts from URL:", err);
     return null;
@@ -77,11 +81,10 @@ export const update = charts => {
     // GitHub Pages serves arbitrary chart paths through a 404 fallback.
     // Keep shared layouts on the real entry point so preview crawlers get 200.
     url.pathname = `${getBasePath()}/`;
-    url.search = "";
-    if (parts.length) {
-      url.searchParams.set("charts", parts.join(","));
-      url.searchParams.set("g", `${grid.x}x${grid.y}`);
-    }
+    const defaultGrid = charts.length === 1 && grid.x === 1 && grid.y === 1;
+    url.search = parts.length
+      ? `?${parts.join(",")}${defaultGrid ? "" : `&g=${grid.x}x${grid.y}`}`
+      : "";
     url.hash = "";
     history.replaceState(null, "", url.toString());
   } catch (err) {
