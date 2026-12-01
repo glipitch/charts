@@ -1,9 +1,9 @@
-@import url(settings.css?v=cb4b59a3469d);
-@import url(header.css?v=cb4b59a3469d);
-@import url(main.css?v=cb4b59a3469d);
-@import url(dialog.css?v=cb4b59a3469d);
-@import url(tables.css?v=cb4b59a3469d);
-@import url(mobile.css?v=cb4b59a3469d);
+@import url(settings.css?v=a112f9aa13dc);
+@import url(header.css?v=a112f9aa13dc);
+@import url(main.css?v=a112f9aa13dc);
+@import url(dialog.css?v=a112f9aa13dc);
+@import url(tables.css?v=a112f9aa13dc);
+@import url(mobile.css?v=a112f9aa13dc);
 
 :root {
   --large: 1rem;
