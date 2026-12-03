@@ -1,5 +1,7 @@
 # Public site IndexNow notifier
 
+Public scan reads retry once after a network failure, timeout or temporary server error, using a fresh eight-second timeout. Permanent errors and rate limits remain visible. Submission retries continue to use their existing persisted backoff; the scan retry never repeats a submission POST.
+
 The **Notify search engines** workflow checks the 23 sites in `sites.mjs`. Its standard Ubuntu runner is free for this public repository. It runs on a five-minute schedule (GitHub may delay scheduled jobs), checking content sites when due and the other sites hourly. Existing application deployment workflows remain separate.
 
 The runner reads only public XML sitemaps and public HTML. It validates robots metadata and canonical URLs, excludes private paths and query strings, and never connects to application databases. New sitemap URLs and `lastmod` changes are prioritised; eight HTML pages per site are checked each scan, with rotation for edits lacking a `lastmod` update. Existing content is baselined without a historical bulk submission.

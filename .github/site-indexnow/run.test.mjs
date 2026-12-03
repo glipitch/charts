@@ -4,6 +4,26 @@ import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {run} from './run.mjs';
+import {retryPublicRead} from './read-retry.mjs';
+
+test('public scan reads recover from a transient HTTP failure or timeout with a new timeout signal',async()=>{
+  for(const failure of ['http','timeout']){
+    const signals=[];let calls=0;
+    const read=retryPublicRead(async(url,options)=>{
+      signals.push(options.signal);calls++;
+      if(calls===1){if(failure==='timeout')throw new DOMException('Timed out','TimeoutError');return new Response('Unavailable',{status:503});}
+      return new Response('Recovered');
+    },async()=>{});
+    assert.equal(await (await read('https://example.test/sitemap.xml')).text(),'Recovered');
+    assert.equal(calls,2);assert.notEqual(signals[0],signals[1]);
+  }
+});
+
+test('permanent failures, rate limits and submission POSTs are not retried by scan recovery',async()=>{
+  for(const status of [404,429]){let calls=0;const read=retryPublicRead(async()=>{calls++;return new Response(null,{status});},async()=>{});assert.equal((await read('https://example.test/')).status,status);assert.equal(calls,1);}
+  let calls=0;const read=retryPublicRead(async()=>{calls++;return new Response(null,{status:503});},async()=>{});
+  await read('https://api.indexnow.org/indexnow',{method:'POST'});assert.equal(calls,1);
+});
 
 test('runner persists queued failures between jobs and honours delivery backoff',async()=>{
   const directory=mkdtempSync(join(tmpdir(),'site-indexnow-')),filename=join(directory,'state.json');

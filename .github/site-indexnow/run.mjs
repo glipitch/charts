@@ -4,6 +4,7 @@ import {gunzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import {sites} from './sites.mjs';
 import {scan,deliver} from './worker.mjs';
+import {retryPublicRead} from './read-retry.mjs';
 
 export async function run({config,filename=resolve('.indexnow-state/state.json'),fetcher=fetch,now=Math.floor(Date.now()/1000),definitions=sites,report=console.log}={}) {
   if(!config?.keys||definitions.some(s=>!/^[a-f0-9]{32}$/.test(config.keys[s.id]||'')))throw Error('INDEXNOW_CONFIGURATION');
@@ -14,13 +15,14 @@ export async function run({config,filename=resolve('.indexnow-state/state.json')
   if(saved.version!==1||!saved.sites||typeof saved.sites!=='object')throw Error('INDEXNOW_STATE');
   const persist=()=>{const json=JSON.stringify(saved);if(Buffer.byteLength(json)>1_000_000)throw Error('INDEXNOW_STATE_LIMIT');mkdirSync(dirname(filename),{recursive:true});writeFileSync(filename+'.tmp',json);renameSync(filename+'.tmp',filename);};
   let problems=0;
+  const scanFetcher=retryPublicRead(fetcher);
   for(const definition of definitions){
     const site={...definition,key:config.keys[definition.id],keyPath:definition.prefix+config.keys[definition.id]+'.txt'};
     const prior=saved.sites[site.id]||{};
     // Honour each site's interval when jobs are manually dispatched close together.
     if(prior.lastScan&&now-prior.lastScan<site.interval)continue;
     try{
-      const result=await scan(site,prior,fetcher,now);
+      const result=await scan(site,prior,scanFetcher,now);
       saved.sites[site.id]=result.state;result.state.lastScan=now;
       const delivery=await deliver(site,result.state,result.ready,fetcher,now);
       result.state.lastCode=delivery.code??prior.lastCode??null;
