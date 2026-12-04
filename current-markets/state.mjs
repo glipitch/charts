@@ -1,5 +1,5 @@
-import { getNewId } from "../utilities.mjs?v=675a0957c59d";
-import { canonicalExchange, canonicalSymbol, isDailyOnly } from "../market-rules.mjs?v=675a0957c59d";
+import { getNewId } from "../utilities.mjs?v=d28fb1c2266e";
+import { canonicalExchange, canonicalSymbol, isDailyOnly } from "../market-rules.mjs?v=d28fb1c2266e";
 
 export const INTERVALS = { "1": "1m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "240": "4h", D: "1D", W: "1W", M: "1M" };
 export const cleanSymbol = value => typeof value === "string" ? value.replace(/<\/?em>/gi, "").trim() : "";
