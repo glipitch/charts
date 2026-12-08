@@ -1,8 +1,8 @@
-const content = new Set(['brag.wtf','listed.as','listof.tools','published.as','runaround.xyz','spacetime.events','speccommons.org','specify.fyi','tropes.wtf','unfurls.to']);
+const content = new Set(['brag.wtf','listed.as','listof.tools','published.as','runaround.xyz','semantic.news','spacetime.events','speccommons.org','specify.fyi','tropes.wtf','unfurls.to']);
 export const sites = [
   'brag.wtf','briefs.fyi','early.cx','ignoti.net','incognita.earth','listed.as',
   'listof.tools','published.as','pwahelp.org','quidubi.com','runaround.xyz',
-  'sanitycheck.horse','spacetime.events','speccommons.org','specify.fyi',
+  'sanitycheck.horse','semantic.news','spacetime.events','speccommons.org','specify.fyi',
   'spider.baby','tropes.wtf','unfurls.to','wirega.me','yousit.app',
   'glipitch.github.io/charts','glipitch.github.io/games','glipitch.github.io/hnwasm',
 ].map(id => {
