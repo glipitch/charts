@@ -1,5 +1,5 @@
-import * as current from "../current-markets/current.mjs?v=9f3d58d4fa20";
-import { loadSvg } from "../utilities.mjs?v=9f3d58d4fa20";
+import * as current from "../current-markets/current.mjs?v=62675f780f88";
+import { loadSvg } from "../utilities.mjs?v=62675f780f88";
 
 const theme = document.querySelector(".theme");
 const choices = document.querySelectorAll('.theme-settings input[name="theme"]');
@@ -19,7 +19,7 @@ choices.forEach(choice => {
 
 // Keep the previous button working for a cached older page.
 if (theme) {
-  loadSvg(".theme", "svg/theme.svg?v=9f3d58d4fa20");
+  loadSvg(".theme", "svg/theme.svg?v=62675f780f88");
   theme.addEventListener("click", event => {
     event.stopPropagation();
     applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
