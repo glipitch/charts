@@ -1,5 +1,5 @@
-import { loadSvg } from "../utilities.mjs?v=62675f780f88";
+import { loadSvg } from "../utilities.mjs?v=b2f34576e77d";
 
 const github = document.querySelector(".github");
-if (github?.querySelector("svg")) loadSvg(".github", "svg/github.svg?v=62675f780f88");
+if (github?.querySelector("svg")) loadSvg(".github", "svg/github.svg?v=b2f34576e77d");
 github?.addEventListener("click", event => event.stopPropagation());
