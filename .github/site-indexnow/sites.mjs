@@ -1,6 +1,6 @@
 const content = new Set(['brag.wtf','listed.as','listof.tools','published.as','runaround.xyz','semantic.news','spacetime.events','speccommons.org','specify.fyi','tropes.wtf','unfurls.to']);
 export const sites = [
-  'brag.wtf','briefs.fyi','early.cx','ignoti.net','incognita.earth','listed.as',
+  'bioz.one','brag.wtf','briefs.fyi','early.cx','ignoti.net','incognita.earth','listed.as',
   'listof.tools','published.as','pwahelp.org','quidubi.com','runaround.xyz',
   'sanitycheck.horse','semantic.news','spacetime.events','speccommons.org','specify.fyi',
   'spider.baby','tropes.wtf','unfurls.to','wirega.me','yousit.app',
