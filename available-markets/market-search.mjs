@@ -35,7 +35,7 @@ export const loadAvailable = () => {
   ready = false;
   for (const search of searches.values()) search.onUpdate({ type: "loading" });
   try {
-    worker = new Worker(new URL("search-worker.mjs?v=421653384baa", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("search-worker.mjs?v=cd5831e08f13", import.meta.url), { type: "module" });
     const currentWorker = worker;
     worker.addEventListener("error", () => { if (worker === currentWorker) showError(); });
     worker.addEventListener("message", ({ data }) => {

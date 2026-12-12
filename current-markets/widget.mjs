@@ -1,4 +1,4 @@
-import { isWidgetRestricted } from "../market-rules.mjs?v=421653384baa";
+import { isWidgetRestricted } from "../market-rules.mjs?v=cd5831e08f13";
 
 const main = document.querySelector("main");
 const entries = new Map();
