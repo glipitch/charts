@@ -1,6 +1,6 @@
-import { addRow } from "../utilities.mjs?v=c373183c0509";
-import { createMarketSearch, loadAvailable } from "./market-search.mjs?v=c373183c0509";
-export { loadAvailable, subscribeCurrent } from "./market-search.mjs?v=c373183c0509";
+import { addRow } from "../utilities.mjs?v=38f583e64a72";
+import { createMarketSearch, loadAvailable } from "./market-search.mjs?v=38f583e64a72";
+export { loadAvailable, subscribeCurrent } from "./market-search.mjs?v=38f583e64a72";
 
 const available = document.querySelector(".available");
 const body = available.tBodies[0];

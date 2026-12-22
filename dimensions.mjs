@@ -1,5 +1,5 @@
-import * as constants from "./constants.mjs?v=c373183c0509";
-import * as utilities from "./utilities.mjs?v=c373183c0509";
+import * as constants from "./constants.mjs?v=38f583e64a72";
+import * as utilities from "./utilities.mjs?v=38f583e64a72";
 export const manage = () => {
   manageDimension("x");
   manageDimension("y");
