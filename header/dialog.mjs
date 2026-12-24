@@ -1,4 +1,4 @@
-import { loadSvg } from "../utilities.mjs?v=02da287d218c";
+import { loadSvg } from "../utilities.mjs?v=b624e006e4fd";
 
 const dialog = document.querySelector("dialog");
 const chevron = document.querySelector(".dialog-visibility");
@@ -51,4 +51,4 @@ window.visualViewport?.addEventListener("resize", sizeWindow);
 window.addEventListener("resize", sizeWindow);
 sizeWindow();
 
-loadSvg(".dialog-visibility", "svg/chevron.svg?v=02da287d218c");
+loadSvg(".dialog-visibility", "svg/chevron.svg?v=b624e006e4fd");
