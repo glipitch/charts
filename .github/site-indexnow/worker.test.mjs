@@ -94,6 +94,24 @@ test('rotation eventually checks deep pages while new URLs receive priority',asy
   assert.deepEqual([...notified],[site.origin+'/story-18']);
 });
 
+test('a removal backlog leaves room for new publications and older changes',async()=>{
+  const f=fixture(),urls=Array.from({length:40},(_,i)=>'/old-'+i);
+  f.set({urls});
+  let result=await scan(site,{},f.fetcher,1000);
+  for(let i=1;i<5;i++)result=await scan(site,result.state,f.fetcher,1000+i*300);
+  const changed=Array.from({length:50},(_,i)=>'/change-'+i);
+  f.set({urls:changed,status:404});
+  const news={...site,changeBatch:32};
+  result=await scan(news,result.state,f.fetcher,2600);
+  await deliver(news,result.state,result.ready,f.fetcher,2600);
+  f.set({urls:[...changed,'/today'],status:200});
+  result=await scan(news,result.state,f.fetcher,2900);
+  assert.equal(result.inspected,32);
+  assert.ok(result.ready.includes(site.origin+'/today'));
+  assert.ok(result.ready.some(url=>url.includes('/old-')));
+  assert.ok(result.ready.some(url=>url.includes('/change-')));
+});
+
 test('submission failures retain queued URLs and respect Retry-After; keys must verify before sending',async()=>{
   const f=fixture();let result=await scan(site,{},f.fetcher,1000);f.set({title:'Edited',submitStatus:429});result=await scan(site,result.state,f.fetcher,1300);
   const delivery=await deliver(site,result.state,result.ready,f.fetcher,1300);assert.equal(delivery.accepted,0);assert.equal(result.state.pending[site.origin+'/story'].due,4900);

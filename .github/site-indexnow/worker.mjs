@@ -102,9 +102,14 @@ export async function scan(site,previous,fetcher=fetch,now=seconds()) {
   // Allow larger batches for actual changes without increasing routine rotation.
   const batch=site.changeBatch??PAGE_CHECKS;
   const add=url=>{if(selected.size<batch)selected.add(url);};
-  // Retry deliveries and inspect newly published/lastmod-changed pages first.
-  for(const [url,item] of Object.entries(state.pending))if(item.due<=now)add(url);
-  for(const url of urls)if(state.pages[url].new||state.pages[url].modified!==map.get(url))add(url);
+  // Reserve capacity for fresh publications even during a large URL migration.
+  const changed=urls.filter(url=>state.pages[url].new||state.pages[url].modified!==map.get(url));
+  const due=Object.entries(state.pending).filter(([,item])=>item.due<=now).map(([url])=>url);
+  const quarter=Math.floor(batch/4);
+  for(const url of changed.filter(url=>!existing.has(url)).slice(0,quarter))add(url);
+  for(const url of due.slice(0,2*quarter))add(url);
+  for(const url of changed)add(url);
+  for(const url of due)add(url);
   let walked=0;
   while(selected.size<PAGE_CHECKS&&walked<urls.length){add(urls[(state.cursor+walked)%urls.length]);walked++;}
   state.cursor=(state.cursor+walked)%urls.length;
