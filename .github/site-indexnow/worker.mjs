@@ -1,4 +1,5 @@
-const MAX_PAGES = 4000;
+const MAX_PAGES = 50_000;
+const MAX_SITEMAP_BYTES = 50 * 1024 * 1024;
 const PAGE_CHECKS = 8;
 const MAX_BYTES = 2_000_000;
 const endpoint = 'https://www.bing.com/indexnow';
@@ -41,7 +42,7 @@ export async function readSitemap(site,fetcher=fetch) {
     if(seen.has(url.href))fail('SITEMAP_CYCLE');seen.add(url.href);if(++maps>8)fail('SITEMAP_LIMIT');
     const response=await fetcher(url.href,{redirect:'manual',signal:AbortSignal.timeout(8000),headers:{Accept:'application/xml,text/xml','User-Agent':agent}});
     if(response.status!==200)fail('SITEMAP_HTTP_'+response.status);
-    const xml=await text(response);
+    const xml=await text(response,MAX_SITEMAP_BYTES);
     if(!/<(?:sitemapindex|urlset)\b/.test(xml)||!/<\/(?:sitemapindex|urlset)>/.test(xml))fail('SITEMAP_INVALID');
     if(/<sitemapindex\b/.test(xml)){
       const children=[...xml.matchAll(/<sitemap\b[^>]*>([\s\S]*?)<\/sitemap>/g)];if(!children.length)fail('SITEMAP_EMPTY');
@@ -98,7 +99,9 @@ export async function scan(site,previous,fetcher=fetch,now=seconds()) {
     delete state.pages[url];
   }
   const selected=new Set();
-  const add=url=>{if(selected.size<PAGE_CHECKS)selected.add(url);};
+  // Allow larger batches for actual changes without increasing routine rotation.
+  const batch=site.changeBatch??PAGE_CHECKS;
+  const add=url=>{if(selected.size<batch)selected.add(url);};
   // Retry deliveries and inspect newly published/lastmod-changed pages first.
   for(const [url,item] of Object.entries(state.pending))if(item.due<=now)add(url);
   for(const url of urls)if(state.pages[url].new||state.pages[url].modified!==map.get(url))add(url);

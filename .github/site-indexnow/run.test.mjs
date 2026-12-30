@@ -41,9 +41,42 @@ test('runner persists queued failures between jobs and honours delivery backoff'
     await run({...options,now:1000});assert.equal(submissions,0);
     title='Edited';let result=await run({...options,now:1300});assert.equal(result.problems,1);assert.equal(submissions,1);
     const pending=JSON.parse(readFileSync(filename)).sites['example.test'].pending;assert.equal(pending['https://example.test/story'].due,4900);
-    await run({...options,now:1600});assert.equal(submissions,1);
+    assert.deepEqual(result.alerts,['example.test DELIVERY_429']);
+    result=await run({...options,now:1600});assert.equal(submissions,1);
+    assert.deepEqual(result.warnings,['example.test DELIVERY_429']);
+    assert.deepEqual(result.alerts,[]);
     status=202;result=await run({...options,now:4900});assert.equal(result.problems,0);assert.equal(submissions,2);
     assert.deepEqual(JSON.parse(readFileSync(filename)).sites['example.test'].pending,{});
     assert.ok(!readFileSync(filename,'utf8').includes(config.keys['example.test']));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test('large sitemaps persist and only new or recurring incidents alert',async()=>{
+  const directory=mkdtempSync(join(tmpdir(),'indexnow-')),filename=join(directory,'state.json');
+  const site={id:'example.test',origin:'https://example.test',host:'example.test',prefix:'/',sitemap:'https://example.test/sitemap.xml',interval:300,changeBatch:32};
+  const config={keys:{[site.id]:'0'.repeat(32)}};
+  let count=50000;
+  const fetcher=async url=>{
+    if(url!==site.sitemap)return new Response('<body>ok</body>',{headers:{'Content-Type':'text/html'}});
+    if(!count)return new Response(null,{status:404});
+    return new Response('<urlset>'+Array.from({length:count},(_,i)=>'<url><loc>https://example.test/story/'+i+'</loc></url>').join('')+'</urlset>');
+  };
+  let now=1000;
+  const check=()=>run({config,filename,definitions:[site],fetcher,now:now+=300,report:()=>{}});
+  try{
+    assert.equal((await check()).problems,0);
+    assert.equal(Object.keys(JSON.parse(readFileSync(filename)).sites[site.id].pages).length,50000);
+    count=50001;
+    assert.deepEqual((await check()).alerts,['example.test PAGE_LIMIT']);
+    const repeat=await check();
+    assert.deepEqual(repeat.alerts,[]);
+    assert.deepEqual(repeat.warnings,['example.test PAGE_LIMIT']);
+    assert.equal(Object.keys(repeat.state.sites[site.id].pages).length,50000);
+    count=0;
+    assert.deepEqual((await check()).alerts,['example.test SITEMAP_HTTP_404']);
+    count=50000;
+    assert.equal((await check()).problems,0);
+    count=0;
+    assert.deepEqual((await check()).alerts,['example.test SITEMAP_HTTP_404']);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });

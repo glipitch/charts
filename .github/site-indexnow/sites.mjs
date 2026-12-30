@@ -8,6 +8,7 @@ export const sites = [
 ].map(id => {
   const base = new URL('https://' + id + '/');
   return {id, origin:base.origin, host:base.hostname, prefix:base.pathname,
+    changeBatch:id==='semantic.news'?32:8,
     sitemap:new URL(id==='runaround.xyz'?'map.xml':'sitemap.xml',base).href,
     interval:content.has(id)?300:3600, publicPaths:['listof.tools','speccommons.org'].includes(id)?['/api']:[], cloudflare:!id.startsWith('glipitch.github.io/')};
 });

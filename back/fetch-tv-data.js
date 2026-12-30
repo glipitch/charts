@@ -13,11 +13,33 @@ const PAGE_ATTEMPTS = 5;
 const PAGE_RETRY_DELAY = 5000;
 const EXCHANGE_ATTEMPTS = 3;
 const EXCHANGE_RETRY_DELAY = 15000;
+const MAX_RATE_WAIT = 15 * 60_000;
+
+function rateWait(value) {
+    if (!value) return 0;
+    if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+    return Math.max(0, Date.parse(value) - Date.now()) || 0;
+}
 
 class SearchCapError extends Error {}
 class IncompletePageError extends Error {}
 
 module.exports = async ({ fetch }) => {
+    // Pace the entire sequential collector after a throttle, including discovery.
+    const request = fetch;
+    let penalty = 0, successes = 0;
+    fetch = async (url, options) => {
+        if (penalty) await sleep(penalty);
+        const response = await request(url, options);
+        if (response.status === 429) {
+            penalty = Math.min(200, penalty + 50);
+            successes = 0;
+        } else if (response.ok && penalty && ++successes >= 1000) {
+            penalty -= 50;
+            successes = 0;
+        }
+        return response;
+    };
     const t0 = Date.now();
     const previousPath = path.join(targetDirectory, 'data.json');
     const previous = fs.existsSync(previousPath)
@@ -161,7 +183,10 @@ async function fetchPageSafe(exchange, type, text, start, fetch) {
             if (attempt === PAGE_ATTEMPTS) {
                 throw new Error(`Failed ${exchange}/${type}/${text}@${start}: ${err.message}`);
             }
-            const delay = PAGE_RETRY_DELAY * 2 ** (attempt - 1);
+            const delay = err.status === 429
+                ? Math.max(err.retryAfter, 60_000 * 2 ** (attempt - 1))
+                : PAGE_RETRY_DELAY * 2 ** (attempt - 1);
+            if (delay > MAX_RATE_WAIT) throw new Error('TradingView requested a longer cooldown; preserving the previous catalogue until the next scheduled run');
             console.log(`Retrying ${exchange}/${type}/${text}@${start} after ${err.message} in ${delay / 1000}s (attempt ${attempt + 1}/${PAGE_ATTEMPTS})`);
             await sleep(delay);
         }
@@ -217,8 +242,14 @@ async function fetchPage(exchange, type, text, start, fetch) {
     });
     if (start > 0) params.set('start', start);
     const url = `https://symbol-search.tradingview.com/s/?${params}`;
-    const response = await fetch(url, { headers: HEADERS });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const response = await fetch(url, { headers: HEADERS, signal: globalThis.AbortSignal?.timeout(30_000) });
+    if (!response.ok) {
+        const error = new Error(`HTTP ${response.status}`);
+        error.status = response.status;
+        error.retryAfter = rateWait(response.headers?.get('retry-after'));
+        await response.body?.cancel().catch(() => {});
+        throw error;
+    }
     const data = await response.json();
     if (!Array.isArray(data?.symbols) || data.symbols_remaining !== undefined &&
         (!Number.isInteger(data.symbols_remaining) || data.symbols_remaining < 0)) {

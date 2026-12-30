@@ -83,6 +83,26 @@ test('temporary HTTP failures recover with exponential backoff', async () => {
   assert.deepEqual(result.data, { TEST: ['ONE'] });
 });
 
+test('rate limiting honours Retry-After and slows subsequent requests', async () => {
+  let attempts = 0;
+  const result = await scenario(singlePage, { respond: params => {
+    if (++attempts <= 2) return { ok: false, status: 429, headers: { get: () => attempts === 1 ? '90' : null } };
+    return { ok: true, json: async () => singlePage(params) };
+  } });
+  assert.equal(result.error, undefined);
+  assert.deepEqual(result.delays.slice(0,4), [90000,50,120000,100]);
+  assert.deepEqual(result.data, { TEST: ['ONE'] });
+});
+
+test('long server cooldown stops safely without retrying early', async () => {
+  const result = await scenario(singlePage, { respond: () => ({
+    ok:false, status:429, headers:{get:()=>new Date(Date.now()+3600000).toUTCString()}
+  }) });
+  assert.match(result.error.message,/longer cooldown/);
+  assert.deepEqual(result.writes,[]);
+  assert.deepEqual(result.delays,[]);
+});
+
 test('persistent HTTP failures stop after five attempts without publishing', async () => {
   let attempts = 0;
   const result = await scenario(singlePage, { respond: params => {

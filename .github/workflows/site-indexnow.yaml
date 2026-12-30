@@ -49,7 +49,8 @@ jobs:
             try {
               const config = JSON.parse(process.env.SITE_INDEXNOW_CONFIG || 'null');
               const result = await run({ config });
-              if (result.problems) core.setFailed('Some IndexNow submissions remain queued; see response codes above');
+              for (const issue of result.warnings) core.warning('Still unresolved: ' + issue);
+              if (result.alerts.length) core.setFailed('New IndexNow errors: ' + result.alerts.join(', '));
             } catch {
               core.setFailed('IndexNow configuration or saved state could not be loaded');
             }

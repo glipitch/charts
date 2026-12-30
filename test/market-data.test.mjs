@@ -80,5 +80,7 @@ test('the published catalogue keeps ordinary markets alongside matching futures 
   for (const [source, symbol] of [['BINANCE', 'BTCUSDT'], ['BINANCE', 'ETHUSDT'], ['EURONEXT', 'AIR'], ['BET', 'OTP']]) {
     assert.ok(data[source].some(entry => catalogue.readMarket(entry).symbol === symbol), `${source}:${symbol}`);
   }
-  assert.ok(data.BINANCE.some(entry => catalogue.readMarket(entry).symbol === 'BTCUSDT25Z2026'));
+  assert.ok(data.BINANCE.some(entry =>
+    /^BTCUSDT\d{1,2}[FGHJKMNQUVXZ]\d{4}$/.test(catalogue.readMarket(entry).symbol)
+  ), 'Expected a dated BTCUSDT futures contract alongside spot BTCUSDT');
 });
