@@ -1,5 +1,5 @@
-import { readMarket } from "./catalogue.mjs?v=243a7ad1ed5b";
-import { canonicalExchange, canonicalSymbol, isDailyOnly, isWidgetRestricted, sourceSearchNames } from "../market-rules.mjs?v=243a7ad1ed5b";
+import { readMarket } from "./catalogue.mjs?v=bbe1bf83841d";
+import { canonicalExchange, canonicalSymbol, isDailyOnly, isWidgetRestricted, sourceSearchNames } from "../market-rules.mjs?v=bbe1bf83841d";
 
 export const prepare = grouped => Object.entries(grouped).map(([source, entries]) => {
   const exchange = canonicalExchange(source);
